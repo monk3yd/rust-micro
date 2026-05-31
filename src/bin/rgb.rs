@@ -63,28 +63,8 @@ fn main() -> ! {
     // ---- Main loop ----
     loop {
         let raw: u16 = adc.read(&mut pot_pin).unwrap();
-        let (r, g, b) = hue_to_rgb(raw);
-        ch_r.set_duty_cycle(r).unwrap();
-        ch_g.set_duty_cycle(g).unwrap();
-        ch_b.set_duty_cycle(b).unwrap();
-    }
-}
-
-/// Convert hue 0–4095 to RGB duty cycles (0–65535).
-/// 6-region color wheel: R→Y→G→C→B→M→R
-fn hue_to_rgb(hue: u16) -> (u16, u16, u16) {
-    let region = hue as u32 / 682;
-    let rem = (hue as u32 % 682) as u16;
-    let up = ((rem as u32 * 65535) / 682) as u16;
-    let down = 65535u16 - up;
-    match region {
-        0 => (65535, up, 0),
-        1 => (down, 65535, 0),
-        2 => (0, 65535, up),
-        3 => (0, down, 65535),
-        4 => (up, 0, 65535),
-        5 => (65535, 0, down),
-        _ => (0, 0, 0),
+        let duty: u16 = (raw as u32 * 65535 / 4095) as u16;
+        ch_r.set_duty_cycle(duty).unwrap();
     }
 }
 
